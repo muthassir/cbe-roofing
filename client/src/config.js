@@ -1,0 +1,20 @@
+const S="TAMIL NADU",UNITS=["SQ FT","NOS","RFT","BUNDLE"],today=()=>{const n=new Date();return new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const T=(k,l,x={})=>({k,l,t:"text",...x}),N=(k,l,x={})=>({k,l,t:"number",...x}),D=(k,l)=>({k,l,t:"date"}),SEL=(k,l,o,d)=>({k,l,t:"select",o,d}),TA=(k,l)=>({k,l,t:"area"});
+const DOCS={
+qt:{name:"Quotation Workspace",sub:"Professional client quotation",pre:"QT-",num:1,pad:3,title:"QUOTATION",steps:1,
+ cards:[["Client & Project Details","Who and where",[T("cust","Customer name"),T("contact","Contact person"),T("cgst","Customer GST no."),T("cstate","Customer state",{d:S}),T("phone","Phone"),T("email","Email"),T("office","Office address"),T("site","Site address"),T("scon","Site contact"),T("sph","Site contact phone"),T("proj","Project name"),T("subj","Subject")]],
+ ["Quotation Setup","Numbers, dates and tax",[T("no","Quotation no.",{auto:1}),D("date","Date"),T("rev","Revision",{d:"R0"}),D("valid","Valid until"),SEL("svc","Service type",["Residential Roofing","Commercial Roofing","Industrial Roofing","Standing Seam","Re-roofing & Repairs","Waterproofing"]),T("by","Prepared by"),T("time","Work timeline"),T("warr","Warranty"),N("gst","GST %",{d:18}),N("disc","Discount (₹)")]]],
+ cols:[T("d","Description",{full:1}),T("c","Material category"),N("q","Area / Qty"),SEL("u","Unit",UNITS),N("r","Rate")],calc:r=>r.q*r.r,itemsTitle:["Quotation Items","What you are quoting"],
+ notes:[["Notes & Terms","Shown on the PDF",[TA("notes","Notes"),TA("pay","Payment terms"),TA("terms","Terms & conditions")]]]},
+inv:{name:"Invoice Workspace",sub:"Billing and payment collection",pre:"INV-",num:1,pad:3,title:"TAX INVOICE",steps:1,
+ cards:[["Client Billing Details","Who is paying",[T("cust","Customer name"),T("contact","Contact person"),T("phone","Phone"),T("email","Email"),T("bill","Billing address"),T("site","Site address"),T("po","PO / WO number"),T("ref","Reference no."),T("utr","Transaction reference (UTR / Cheque / Receipt)"),T("cgst","GST number")]],
+ ["Invoice Setup","Numbers, dates and tax",[T("no","Invoice no.",{auto:1}),D("date","Date"),D("due","Due date"),T("pos","Place of supply",{d:S}),SEL("mode","Payment mode",["Bank Transfer","UPI","Cheque","Cash"]),T("by","Prepared by"),T("auth","Authorized by"),N("gst","GST %",{d:18}),N("disc","Discount (₹)")]]],
+ cols:[T("d","Description",{full:1}),N("a","Area"),N("q","Qty"),SEL("u","Unit",["SQ FT","NOS","RFT","BUNDLE"]),N("r","Rate")],calc:r=>(r.a||1)*(r.q||0)*r.r,itemsTitle:["Invoice Items","What is being billed"],
+ notes:[["Payment Details & Notes","Bank and instructions",[T("bank","Bank name"),T("acc","Account number"),T("ifsc","IFSC code"),TA("pay","Payment terms"),TA("inst","Payment instructions"),TA("notes","Notes")]]]},
+mo:{name:"Material Order Workspace",sub:"Vendor procurement and dispatch control",pre:"MO-",num:1,pad:3,title:"MATERIAL ORDER",steps:1,
+ cards:[["Vendor & Delivery Details","Supplier and site",[T("cust","Vendor name"),T("phone","Vendor phone"),T("email","Vendor email"),T("cgst","Vendor GST no."),T("office","Vendor address"),T("proj","Project / site name"),T("deliv","Delivery address"),T("dcon","Delivery contact"),T("dph","Delivery phone")]],
+ ["Order Control","Numbers, dates and tax",[T("no","Order no.",{auto:1}),T("ref","Reference no."),D("date","Order date"),D("exp","Expected delivery"),SEL("pri","Priority",["Low","Medium","High","Urgent"]),T("by","Ordered by"),T("appr","Approved by"),N("gst","GST %",{d:18}),N("disc","Discount (₹)"),T("pay","Payment terms"),T("trans","Transport notes")]]],
+ cols:[T("d","Item"),T("b","Brand",{ph:"e.g. JSW"}),T("c","Category"),N("q","Qty"),SEL("u","Unit",["BUNDLE","SHEET","KG","NOS"]),N("r","Rate")],calc:r=>r.q*r.r,itemsTitle:["Material Items","What to order"],
+ notes:[["Delivery Notes","Instructions for vendor and site",[TA("notes","Notes")]]]}};
+const I=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+export { S, UNITS, today, DOCS };
