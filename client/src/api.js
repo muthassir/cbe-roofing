@@ -13,7 +13,7 @@ async function req(method, path, body) {
   if (token) headers.Authorization = `Bearer ${token}`;
   const r = await fetch(BASE + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error((j.error || r.statusText) + (j.reason ? `\n\nReason: ${j.reason}` : '')), { status: r.status });
   return j;
 }
 
