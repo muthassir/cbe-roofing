@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 import documents from './routes/documents.js';
 import settings from './routes/settings.js';
 import backup from './routes/backup.js';
+import { requireAuth } from './auth.js';
 
 const app = express();
 const origins = (process.env.CLIENT_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -14,9 +15,10 @@ app.use(cors({ origin: origins.length ? origins : true }));
 app.use(express.json({ limit: '10mb' })); // logos / signatures are sent as base64
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
-app.use('/api/documents', documents);
-app.use('/api/settings', settings);
-app.use('/api/backup', backup);
+// Every data route needs a valid Firebase login from an allowed Google account
+app.use('/api/documents', requireAuth, documents);
+app.use('/api/settings', requireAuth, settings);
+app.use('/api/backup', requireAuth, backup);
 
 // In production the API also serves the built React app (client/dist)
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
