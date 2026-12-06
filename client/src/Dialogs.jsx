@@ -42,7 +42,7 @@ export function SettingsMenu({ onPick, onClose }) {
 }
 
 export function CompanyDialog({ company, onSave, onClose }) {
-  const [T, setT] = useState({ name: '', addr: '', gst: '', contact: '', bank: '', acc: '', ifsc: '', logo: '', sign: '', ...company });
+  const [T, setT] = useState({ name: '', addr: '', gst: '', contact: '', email: '', web: '', holder: '', bank: '', acc: '', ifsc: '', branch: '', logo: '', sign: '', ...company });
   const set = (k, v) => setT(o => ({ ...o, [k]: v }));
   const img = (k, file) => {
     if (!file) return;
@@ -62,7 +62,7 @@ export function CompanyDialog({ company, onSave, onClose }) {
       <div className="f">
         {inp('name', 'Company name')}{inp('gst', 'GSTIN')}
         <label className="full">Address<textarea value={T.addr} onChange={e => set('addr', e.target.value)} /></label>
-        {inp('contact', 'Phone / email')}{inp('bank', 'Bank name')}{inp('acc', 'Account number')}{inp('ifsc', 'IFSC code')}
+        {inp('contact', 'Phone numbers')}{inp('email', 'Email')}{inp('web', 'Website')}{inp('holder', 'Account holder name')}{inp('bank', 'Bank name')}{inp('acc', 'Account number')}{inp('ifsc', 'IFSC code')}{inp('branch', 'Bank branch')}
         <label>Logo{T.logo && ' ✓'}<input type="file" accept="image/*" onChange={e => img('logo', e.target.files[0])} /></label>
         <label>Signature or stamp{T.sign && ' ✓'}<input type="file" accept="image/*" onChange={e => img('sign', e.target.files[0])} /></label>
       </div>
@@ -90,7 +90,7 @@ export function AppearanceDialog({ theme, onPick, onClose }) {
 }
 
 export function DefaultsDialog({ defaults, onSave, onClose }) {
-  const [D, setD] = useState({ gst: '', by: '', warr: '', pay: '', terms: '', ...defaults });
+  const [D, setD] = useState({ gst: '', by: '', warr: '', pay: '', terms: '', scope: '', mat: '', ...defaults });
   const set = (k, v) => setD(o => ({ ...o, [k]: v }));
   const inp = (k, l, type = 'text') => <label>{l}<input type={type} value={D[k]} onChange={e => set(k, e.target.value)} /></label>;
   const area = (k, l) => <label className="full">{l}<textarea value={D[k]} onChange={e => set(k, e.target.value)} /></label>;
@@ -100,7 +100,14 @@ export function DefaultsDialog({ defaults, onSave, onClose }) {
       <p className="hint">Used when you start a new or cleared document. Existing drafts are not changed.</p>
       <div className="f">
         {inp('gst', 'Default GST %', 'number')}{inp('by', 'Prepared by')}{inp('warr', 'Warranty (quotation)')}
-        {area('pay', 'Payment terms')}{area('terms', 'Terms & conditions (quotation)')}
+        {['qt', 'inv', 'mo'].map(k => (
+          <label key={k}>PDF duplicate copy: {{ qt: 'Quotation', inv: 'Invoice', mo: 'Material order' }[k]}
+            <select value={D['dup_' + k] || (k === 'qt' ? 'no' : 'yes')} onChange={e => set('dup_' + k, e.target.value)}>
+              <option value="yes">Yes (Original + Duplicate)</option><option value="no">No (single copy)</option>
+            </select>
+          </label>
+        ))}
+        {area('pay', 'Payment terms')}{area('scope', "Buyer's scope (quotation, one point per line)")}{area('mat', 'Material list (quotation, one item per line)')}{area('terms', 'Other terms & conditions (quotation)')}
       </div>
       <Actions onSave={() => onSave(Object.fromEntries(Object.entries(D).map(([k, v]) => [k, String(v).trim()])))} onClose={onClose} />
     </Modal>
