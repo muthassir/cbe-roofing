@@ -126,7 +126,7 @@ function invoiceLike(k, d, t, C) {
   const amt = c => `<td class="r ${c.plain ? '' : 'b'}"${c.plain ? ' style="border-top:1px solid #000"' : ''}>${c.a}</td>`;
   const chRows = ch.map(c => (mo ? `<tr>${E(1)}<td class="r b i">${c.l || ''}</td>${E(3)}${amt(c)}</tr>` : `<tr>${E(2)}<td class="r b i">${c.l || ''}</td><td>${c.h || ''}</td>${E(3)}${amt(c)}</tr>`)).join('');
   const units = [...new Set(rows.map(r => r.u))], totQty = units.length === 1 ? qf(rows.reduce((s, r) => s + qty(r), 0), units[0]) + ' ' + (units[0] || '') : '';
-  const sp = `<tr style="height:${Math.max(8, 270 - 22 * (rows.length + ch.length))}px">${E(cols)}</tr>`;
+  const sp = `<tr class="sp" style="height:${Math.max(8, 270 - 22 * (rows.length + ch.length))}px">${E(cols)}</tr>`;
   const tot = `<td class="r" style="font-size:14px">₹ ${n2(t.tot)}</td>`;
   const totRow = mo ? `<tr class="tot"><td></td><td class="r">Total</td><td class="r">${totQty}</td>${E(2)}${tot}</tr>` : `<tr class="tot"><td></td><td></td><td class="r">Total</td><td></td><td class="r">${totQty}</td>${E(2)}${tot}</tr>`;
   const head = mo ? ['Sl No.', 'Description of Goods', 'Quantity', 'Rate', 'per', 'Amount'] : ['Sl No.', 'No. &amp; Kind of Pkgs.', 'Description of Goods and Services', 'HSN/SAC', 'Quantity', 'Rate', 'per', 'Amount'];
@@ -168,11 +168,11 @@ function invoiceLike(k, d, t, C) {
 }
 
 // HTML of the A4 pages (always light, independent of the app theme)
-// Which labelled copies to print: Invoice and Material Order default to Original + Duplicate, Quotation to a single copy
+// Which labelled copies to print (1, 2 or 3): Invoice and Material Order default to Original + Duplicate + Triplicate, Quotation to a single copy
 export const copiesFor = (k, defaults) => {
   const v = defaults?.['dup_' + k];
-  const on = v === undefined || v === '' ? k !== 'qt' : v === 'yes';
-  return on ? ['ORIGINAL COPY', 'DUPLICATE COPY'] : [];
+  const n = v === undefined || v === '' ? (k === 'qt' ? 1 : 3) : v === 'no' ? 1 : v === 'yes' ? 2 : Math.min(3, Math.max(1, +v || 1));
+  return n > 1 ? ['ORIGINAL COPY', 'DUPLICATE COPY', 'TRIPLICATE COPY'].slice(0, n) : [];
 };
 
 export function pdfHtml(k, d, t, COMPANY, copies = []) {
@@ -183,10 +183,42 @@ export function pdfHtml(k, d, t, COMPANY, copies = []) {
 }
 
 // Renders the HTML in a fixed 794px iframe so layout is identical on every device, then paginates onto A4
-export async function makePdf(html){const fr=document.createElement("iframe");fr.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0";document.body.appendChild(fr);const doc=fr.contentDocument;doc.open();doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}html,body{margin:0;background:#fff;width:794px}</style></head><body>'+html+'</body></html>');doc.close();
- await new Promise(r=>setTimeout(r,200));await Promise.all([...doc.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
- doc.querySelectorAll(".pg").forEach(p=>{p.style.minHeight="1123px";p.style.height="auto";p.style.height=Math.ceil(p.offsetHeight/1123)*1123+"px"});
- const cv=await html2canvas(doc.body,{scale:2,backgroundColor:"#ffffff",width:794,windowWidth:794,x:0,y:0,scrollX:0,scrollY:0,useCORS:true});fr.remove();
- const pdf=new jsPDF({unit:"mm",format:"a4"}),pw=210,per=Math.round(cv.width*297/pw);
- for(let y=0,p=0;y<cv.height-4;y+=per,p++){const h=Math.min(per,cv.height-y),c=document.createElement("canvas");c.width=cv.width;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,h);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);if(p)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.95),"JPEG",0,0,pw,h*pw/cv.width)}
- return pdf.output("blob")}
+export async function makePdf(html) {
+  const fr = document.createElement('iframe');
+  fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';
+  document.body.appendChild(fr);
+  const doc = fr.contentDocument;
+  doc.open();
+  doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}html,body{margin:0;background:#fff;width:794px}</style></head><body>' + html + '</body></html>');
+  doc.close();
+  await new Promise(r => setTimeout(r, 200));
+  await Promise.all([...doc.images].map(i => (i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))));
+  const PH = 1123; // one A4 page = 1123 css px at 794px width
+  const pages = [...doc.querySelectorAll('.pg')];
+  pages.forEach(p => {
+    // An invoice stretches its blank spacer row so the sheet is exactly one A4 page in any browser
+    const sp = p.querySelector('tr.sp');
+    if (sp) { p.style.minHeight = '0'; p.style.height = 'auto'; const base = p.offsetHeight - sp.offsetHeight; sp.style.height = Math.max(8, PH - base) + 'px'; }
+    p.style.minHeight = PH + 'px'; p.style.height = 'auto';
+    const n = Math.max(1, Math.ceil((p.offsetHeight - 30) / PH)); // up to 30px of overflow only trims the bottom margin
+    p.style.height = n * PH + 'px'; p.style.overflow = 'hidden';
+  });
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+  let first = true;
+  try {
+    // Each sheet is drawn on its own canvas (keeps memory low with several copies)
+    for (const p of pages) {
+      const cv = await html2canvas(p, { scale: 2, backgroundColor: '#ffffff', width: 794, windowWidth: 794, scrollX: 0, scrollY: 0, useCORS: true });
+      const per = Math.round((cv.width * 297) / 210);
+      for (let y = 0; y < cv.height - 4; y += per) {
+        const h = Math.min(per, cv.height - y), c = document.createElement('canvas');
+        c.width = cv.width; c.height = h;
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, h); x.drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h);
+        if (!first) pdf.addPage();
+        first = false;
+        pdf.addImage(c.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, (h * 210) / cv.width);
+      }
+    }
+  } finally { fr.remove(); }
+  return pdf.output('blob');
+}
