@@ -311,19 +311,44 @@ export default function App({ user, onLogout }) {
     }
   };
 
-  const clearForm = async () => {
-    if (!confirm("Clear this form? A copy will be kept in Saved Documents."))
-      return;
-    await saveCopy();
-    let n;
+  const nextNo = async () => {
     try {
-      n = (await api.get(`/documents/next/${kind}`)).n;
+      return docNo(kind, (await api.get(`/documents/next/${kind}`)).n);
     } catch {
-      n = (parseInt(String(d.f.no).replace(/\D/g, ""), 10) || D0.num) + 1;
+      return docNo(
+        kind,
+        (parseInt(String(d.f.no).replace(/\D/g, ""), 10) || D0.num) + 1,
+      );
     }
-    patch(() => freshDraft(kind, settings.defaults, docNo(kind, n)));
-    setErrs({});
-    setStep(0);
+  };
+
+  // New Document: keeps a copy of this one in Saved Documents, then opens a blank form with the next number
+  const newDocument = async () => {
+    setBusy("Saving and opening a new form…");
+    try {
+      await saveCopy();
+      patch(() => freshDraft(kind, settings.defaults, null));
+      const no = await nextNo();
+      patch((x) => ({ ...x, f: { ...x.f, no } }));
+      setErrs({});
+      setStep(0);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  // Clear Form: empties the fields and saves nothing. The document number stays unless this form is an opened saved copy.
+  const clearForm = async () => {
+    if (!confirm("Clear all fields in this form? Nothing is saved.")) return;
+    setBusy("Clearing…");
+    try {
+      const no = d.sid ? await nextNo() : d.f.no;
+      patch(() => freshDraft(kind, settings.defaults, no));
+      setErrs({});
+      setStep(0);
+    } finally {
+      setBusy("");
+    }
   };
 
   const openSaved = async (doc) => {
@@ -539,6 +564,19 @@ export default function App({ user, onLogout }) {
           {D0.name}
           <small>{D0.sub}</small>
         </h1>
+        <div className="qs">
+          {Object.keys(DOCS).map((k) => (
+            <button
+              key={k}
+              className={"qb" + (k === kind ? " on" : "")}
+              aria-label={DOCS[k].name}
+              title={DOCS[k].name}
+              onClick={() => pick(k)}
+            >
+              <Icon p={WI[k]} />
+            </button>
+          ))}
+        </div>
       </header>
       <div id="scrim" onClick={() => setMenu(false)} />
       <nav id="drawer">
@@ -709,8 +747,12 @@ export default function App({ user, onLogout }) {
                   Convert to Invoice
                 </button>
               )}
+              <button id="nw" disabled={!!busy} onClick={newDocument}>
+                <Icon p='<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M12 12v6M9 15h6"/>' />
+                New Document
+              </button>
               <button id="clr" disabled={!!busy} onClick={clearForm}>
-                <Icon p={TRI} />
+                <Icon p='<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5"/>' />
                 Clear Form
               </button>
             </div>
