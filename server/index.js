@@ -7,6 +7,8 @@ import mongoose from 'mongoose';
 import documents from './routes/documents.js';
 import settings from './routes/settings.js';
 import backup from './routes/backup.js';
+import hsn from './routes/hsn.js';
+import HsnCode from './models/HsnCode.js';
 import Document from './models/Document.js';
 import Settings from './models/Settings.js';
 import { requireAuth } from './auth.js';
@@ -21,6 +23,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/documents', requireAuth, documents);
 app.use('/api/settings', requireAuth, settings);
 app.use('/api/backup', requireAuth, backup);
+app.use('/api/hsn', requireAuth, hsn);
 
 // In production the API also serves the built React app (client/dist)
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
@@ -46,7 +49,7 @@ async function start() {
     await Settings.updateMany({ owner: { $exists: false } }, { $set: { owner: LEGACY_OWNER_UID }, $unset: { key: '' } });
   }
   // Drops the old shared-data indexes and creates the per-user ones
-  try { await Promise.all([Document.syncIndexes(), Settings.syncIndexes()]); }
+  try { await Promise.all([Document.syncIndexes(), Settings.syncIndexes(), HsnCode.syncIndexes()]); }
   catch (e) { console.warn('Index sync warning:', e.message); }
   app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
 }

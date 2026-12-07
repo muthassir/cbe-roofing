@@ -8,7 +8,8 @@ const T = (k, l, x = {}) => ({ k, l, t: "text", ...x }),
   N = (k, l, x = {}) => ({ k, l, t: "number", ...x }),
   D = (k, l) => ({ k, l, t: "date" }),
   SEL = (k, l, o, d) => ({ k, l, t: "select", o, d }),
-  TA = (k, l) => ({ k, l, t: "area" });
+  TA = (k, l) => ({ k, l, t: "area" }),
+  H = (k, l) => ({ k, l, t: "hsn" });
 const DOCS = {
   qt: {
     name: "Quotation Workspace",
@@ -23,10 +24,10 @@ const DOCS = {
         "Client & Project Details",
         "Who and where",
         [
-          T("cust", "Client name"),
+          T("cust", "Customer name"),
           T("contact", "Contact person"),
-          T("cgst", "Client GST no."),
-          T("cstate", "Client state", { d: S }),
+          T("cgst", "Customer GST no."),
+          T("cstate", "Customer state", { d: S }),
           T("phone", "Phone"),
           T("email", "Email"),
           T("office", "Office address"),
@@ -64,6 +65,7 @@ const DOCS = {
     cols: [
       T("d", "Description", { full: 1 }),
       T("c", "Material category"),
+      H("h", "HSN / SAC"),
       N("q", "Area / Qty"),
       SEL("u", "Unit", UNITS),
       N("r", "Rate"),
@@ -97,7 +99,7 @@ const DOCS = {
         "Client Billing Details",
         "Who is paying",
         [
-          T("cust", "Client name"),
+          T("cust", "Customer name"),
           T("contact", "Contact person"),
           T("phone", "Phone"),
           T("email", "Email"),
@@ -135,7 +137,7 @@ const DOCS = {
     cols: [
       T("d", "Description", { full: 1 }),
       T("pk", "No. & kind of pkgs (e.g. 20 NOS)"),
-      T("h", "HSN / SAC"),
+      H("h", "HSN / SAC"),
       N("a", "Area"),
       N("q", "Qty"),
       SEL("u", "Unit", ["SQ FT", "NOS", "RFT", "BUNDLE", "LS", "KGS", "SHEET"]),
@@ -214,6 +216,7 @@ const DOCS = {
       T("d", "Item"),
       T("b", "Brand", { ph: "e.g. JSW" }),
       T("c", "Category"),
+      H("h", "HSN / SAC"),
       N("q", "Qty"),
       SEL("u", "Unit", ["BUNDLE", "SHEET", "KG", "NOS"]),
       N("r", "Rate"),

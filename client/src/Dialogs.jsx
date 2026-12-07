@@ -33,6 +33,7 @@ const MENU = [
     "Document Defaults",
     "GST %, prepared by and terms for new documents",
   ],
+  ["hsn", "HSN / SAC Codes", "Manage the codes offered in item rows"],
   ["data", "Data & Backup", "Export, import or delete saved data"],
 ];
 
