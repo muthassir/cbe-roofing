@@ -24,10 +24,10 @@ const DOCS = {
         "Client & Project Details",
         "Who and where",
         [
-          T("cust", "Customer name"),
+          T("cust", "Client name"),
           T("contact", "Contact person"),
-          T("cgst", "Customer GST no."),
-          T("cstate", "Customer state", { d: S }),
+          T("cgst", "Client GST no."),
+          T("cstate", "Client state", { d: S }),
           T("phone", "Phone"),
           T("email", "Email"),
           T("office", "Office address"),
@@ -99,7 +99,7 @@ const DOCS = {
         "Client Billing Details",
         "Who is paying",
         [
-          T("cust", "Customer name"),
+          T("cust", "Client name"),
           T("contact", "Contact person"),
           T("phone", "Phone"),
           T("email", "Email"),

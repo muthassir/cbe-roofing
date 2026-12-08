@@ -543,7 +543,7 @@ export const copiesFor = (k, defaults) => {
           ? 2
           : Math.min(3, Math.max(1, +v || 1));
   return n > 1
-    ? ["ORIGINAL COPY", "DUPLICATE COPY", "TRIPLICATE COPY"].slice(0, n)
+    ? ["ORIGINAL FOR RECIPIENT", "DUPLICATE FOR TRANSPORTER", "TRIPLICATE FOR SUPPLIER"].slice(0, n)
     : [];
 };
 
